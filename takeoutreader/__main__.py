@@ -26,6 +26,9 @@ log = logging.getLogger(__name__)
 def main() -> None:
     """Run the full conversion pipeline."""
     test_limit, auto_open = parse_args()
+    # --out=DIR writes Mail_Archive + INDEX.html into DIR (an --option, so
+    # source detection never takes it for an input path)
+    out_arg = next((a[6:] for a in sys.argv[1:] if a.startswith("--out=")), "")
     temp_dirs: list[str] = []
 
     print()
@@ -56,6 +59,9 @@ def main() -> None:
     )
     if os.path.isdir(first_path):
         source_dir = os.path.dirname(source_dir)
+    if out_arg:
+        source_dir = os.path.abspath(out_arg)
+        os.makedirs(source_dir, exist_ok=True)
     output_dir = os.path.join(source_dir, "Mail_Archive")
 
     try:

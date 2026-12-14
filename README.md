@@ -121,6 +121,9 @@ python takeoutreader_gui.py
 # Or run CLI
 python -m takeoutreader my_export.mbox
 
+# Write the archive into another folder
+python -m takeoutreader my_export.mbox --out=D:/archive
+
 # Build executable (Nuitka, recommended)
 python -m nuitka --standalone --enable-plugin=tk-inter --include-package=takeoutreader --include-package=customtkinter --windows-console-mode=disable takeoutreader_gui.py
 ```
