@@ -85,11 +85,11 @@ class TestCategorize:
 
     def test_banque_from_boursorama(self) -> None:
         mail = {"ff": "alert@boursorama.com", "s": "Votre releve", "labels": []}
-        assert categorize_mail(mail) == "Banque"
+        assert categorize_mail(mail) == "Banking"
 
     def test_achats_from_amazon(self) -> None:
         mail = {"ff": "shipping@amazon.com", "s": "Your order has shipped", "labels": []}
-        assert categorize_mail(mail) == "Achats"
+        assert categorize_mail(mail) == "Shopping"
 
     def test_newsletter_with_unsub(self) -> None:
         mail = {"ff": "random@company.com", "s": "Weekly digest", "labels": []}
@@ -97,12 +97,12 @@ class TestCategorize:
 
     def test_notif_from_noreply(self) -> None:
         mail = {"ff": "noreply@someapp.com", "s": "Password changed", "labels": []}
-        assert categorize_mail(mail) == "Notif"
+        assert categorize_mail(mail) == "Notifications"
 
     def test_perso_fallback(self) -> None:
-        """A regular email from a person should be categorized as Perso."""
+        """A regular email from a person should be categorized as Personal."""
         mail = {"ff": "friend@gmail.com", "s": "Dinner tonight?", "labels": []}
-        assert categorize_mail(mail) == "Perso"
+        assert categorize_mail(mail) == "Personal"
 
     def test_gmail_label_hint(self) -> None:
         """Gmail labels should be used as fallback for categorization."""

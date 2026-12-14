@@ -23,7 +23,7 @@ TakeoutReader converts your `.mbox` (or `.zip` or `.eml` folder) into a **standa
 
 - **Full-text search** across thousands of emails in milliseconds
 - **Gmail threads** preserved (conversation view, just like Gmail)
-- **Smart categories** — auto-sorted into Perso, Achats, Banque, Newsletter, Notif, Social
+- **Smart categories** — auto-sorted into Personal, Shopping, Banking, Newsletter, Notifications, Social
 - **Attachments** extracted to disk and clickable from the interface
 - **Command palette** (Ctrl+K) for power users
 - **Dark/Light theme** with violet accent
@@ -34,9 +34,9 @@ TakeoutReader converts your `.mbox` (or `.zip` or `.eml` folder) into a **standa
 
 | Dataset | Time | Output |
 |---|---|---|
-| 50 emails | ~44s | 0.3 Mo |
-| 4,741 emails | ~2 min | 19 Mo |
-| 19,000+ emails | ~16 min | ~47 Mo |
+| 50 emails | ~44s | 0.3 MB |
+| 4,741 emails | ~2 min | 19 MB |
+| 19,000+ emails | ~16 min | ~47 MB |
 
 ---
 

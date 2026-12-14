@@ -55,6 +55,8 @@ CAT_BANQUE = {
     "bnp", "lcl", "bred", "cic", "hsbc", "la banque postale",
     "paypal", "stripe", "revolut", "n26", "wise", "sofinco",
     "cetelem", "cofidis", "franfinance", "floa", "younited",
+    # English equivalents
+    "bank", "insurance",
 }
 
 CAT_ACHATS = {
@@ -65,6 +67,8 @@ CAT_ACHATS = {
     "uber eats", "deliveroo", "just eat", "paack", "chronopost",
     "colissimo", "dpd", "ups", "fedex", "mondial relay", "relais colis",
     "gls", "tnt", "dhl", "laposte", "suivi",
+    # English equivalents
+    "out for delivery", "shipment", "your purchase",
 }
 
 CAT_NOTIF = {
@@ -72,6 +76,8 @@ CAT_NOTIF = {
     "ne-pas-repondre", "nepasrepondre", "automated",
     "mailer-daemon", "postmaster", "system@", "alert@",
     "notification@", "notifications@", "notify@",
+    # English equivalents
+    "do-not-reply", "do_not_reply",
 }
 
 CAT_NEWSLETTER = {

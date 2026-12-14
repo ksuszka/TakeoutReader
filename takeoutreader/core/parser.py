@@ -178,9 +178,9 @@ def extract_pj_list(msg: mailbox.mboxMessage) -> list[str]:
             name = f"pj_sans_nom{ext}"
 
         if sz < 1048576:
-            size_str = f"{sz / 1024:.0f} Ko"
+            size_str = f"{sz / 1024:.0f} KB"
         else:
-            size_str = f"{sz / 1048576:.1f} Mo"
+            size_str = f"{sz / 1048576:.1f} MB"
 
         pj_list.append(f"{name} ({size_str})")
 
@@ -191,11 +191,11 @@ def parse_gmail_labels(msg: mailbox.mboxMessage) -> list[str]:
     """Extract Gmail labels from the X-Gmail-Labels header.
 
     Gmail Takeout exports include this non-standard header. If absent
-    (e.g. non-Gmail .eml files), defaults to ["Autres"].
+    (e.g. non-Gmail .eml files), defaults to ["Other"].
     """
     raw = msg.get("X-Gmail-Labels", "")
     if not raw:
-        return ["Autres"]
+        return ["Other"]
 
     raw = decode_hdr(raw) if "=?" in str(raw) else str(raw)
 
@@ -205,13 +205,13 @@ def parse_gmail_labels(msg: mailbox.mboxMessage) -> list[str]:
         if label:
             labels.append(label)
 
-    return labels if labels else ["Autres"]
+    return labels if labels else ["Other"]
 
 
 def categorize_mail(mail_data: MailDict, has_unsub: bool = False) -> str:
     """Classify a mail into one of 6 categories using keyword heuristics.
 
-    Categories: Perso, Achats, Banque, Newsletter, Notif, Social.
+    Categories: Personal, Shopping, Banking, Newsletter, Notifications, Social.
     The logic checks From + Subject against known keywords, with Gmail
     labels as a secondary signal. Not ML — just pattern matching that
     works well enough for the 90% case.
@@ -235,11 +235,11 @@ def categorize_mail(mail_data: MailDict, has_unsub: bool = False) -> str:
 
     for kw in CAT_BANQUE:
         if kw in haystack:
-            return "Banque"
+            return "Banking"
 
     for kw in CAT_ACHATS:
         if kw in haystack:
-            return "Achats"
+            return "Shopping"
 
     # List-Unsubscribe is a strong newsletter signal — check before noreply
     if has_unsub:
@@ -251,22 +251,22 @@ def categorize_mail(mail_data: MailDict, has_unsub: bool = False) -> str:
     # noreply patterns — only if it doesn't have List-Unsubscribe
     for kw in CAT_NOTIF:
         if kw in fr:
-            return "Notif"
+            return "Notifications"
 
     # Gmail label hints as fallback
     for lb in labels_lower:
         if "achat" in lb or "purchase" in lb or "receipt" in lb:
-            return "Achats"
+            return "Shopping"
         if "social" in lb:
             return "Social"
         if "promotions" in lb or "promo" in lb:
             return "Newsletter"
         if "updates" in lb or "mises" in lb or "category updates" in lb:
-            return "Notif"
+            return "Notifications"
         if "forums" in lb or "category forums" in lb:
             return "Newsletter"
 
-    return "Perso"
+    return "Personal"
 
 
 def _build_mail_dict(message: mailbox.mboxMessage) -> tuple[MailDict, str, list[str], bool] | None:
@@ -333,7 +333,7 @@ def _build_mail_dict(message: mailbox.mboxMessage) -> tuple[MailDict, str, list[
         "cc": sanitize_text(cc_raw[:200]),
         "s": sanitize_text(subj[:200]),
         "labels": labels,
-        "l": labels[0] if labels else "Autres",
+        "l": labels[0] if labels else "Other",
         "p": len(pj_list),
         "pj": [sanitize_text(p) for p in pj_list],
         "b": sanitize_text(body),
@@ -610,7 +610,7 @@ def parse_eml_folder(
                 gm_thrid_count += 1
 
             # No Gmail labels? Infer from subfolder name (e.g. "Inbox/mail.eml")
-            if not labels or labels == ["Autres"]:
+            if not labels or labels == ["Other"]:
                 rel = os.path.relpath(eml_path, folder_path)
                 parts = rel.replace("\\", "/").split("/")
                 if len(parts) > 1:

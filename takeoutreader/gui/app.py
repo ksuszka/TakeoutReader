@@ -265,7 +265,7 @@ class TakeoutReaderApp(ctk.CTk):
         badge_row.pack(fill="x", pady=(8, 0))
         badge_icons = [
             ("100% Offline", _make_lock_icon(VIOLET_LIGHT)),
-            ("Vie privee", _make_shield_icon(TEAL)),
+            ("Private", _make_shield_icon(TEAL)),
             ("Open source", _make_star_icon(GOLD)),
         ]
         self._badge_imgs = []  # prevent GC
@@ -301,30 +301,30 @@ class TakeoutReaderApp(ctk.CTk):
 
         p1 = ctk.CTkFrame(ptxt, fg_color="transparent")
         p1.pack(fill="x")
-        ctk.CTkLabel(p1, text="Google Takeout exporte vos mails en ",
+        ctk.CTkLabel(p1, text="Google Takeout exports your mail as ",
                      font=FONT_PITCH, text_color=TEXT_MID
                      ).pack(side="left")
         ctk.CTkLabel(p1, text=".mbox",
                      font=FONT_PITCH_B, text_color=VIOLET_LIGHT
                      ).pack(side="left")
-        ctk.CTkLabel(p1, text=" (illisible).",
+        ctk.CTkLabel(p1, text=" (unreadable).",
                      font=FONT_PITCH, text_color=TEXT_MID
                      ).pack(side="left")
 
         p2 = ctk.CTkFrame(ptxt, fg_color="transparent")
         p2.pack(fill="x")
-        ctk.CTkLabel(p2, text="TakeoutReader les convertit en ",
+        ctk.CTkLabel(p2, text="TakeoutReader turns it into ",
                      font=FONT_PITCH, text_color=TEXT_MID
                      ).pack(side="left")
-        ctk.CTkLabel(p2, text="pages HTML navigables",
+        ctk.CTkLabel(p2, text="browsable HTML pages",
                      font=FONT_PITCH_B, text_color=TEAL
                      ).pack(side="left")
-        ctk.CTkLabel(p2, text=" \u2014 sans connexion.",
+        ctk.CTkLabel(p2, text=" \u2014 fully offline.",
                      font=FONT_PITCH, text_color=TEXT_MID
                      ).pack(side="left")
 
         # ---- SOURCE SECTION ----
-        ctk.CTkLabel(main, text="CHOISIR VOTRE SOURCE",
+        ctk.CTkLabel(main, text="CHOOSE YOUR SOURCE",
                      font=FONT_SECTION, text_color=TEXT_LO
                      ).pack(anchor="w", padx=2, pady=(14, 8))
 
@@ -343,14 +343,14 @@ class TakeoutReaderApp(ctk.CTk):
         self._card_mbox = self._make_card(
             cards, 0, 0, (0, 5),
             self._card_mbox_icon,
-            "Fichier .mbox / .zip",
+            ".mbox / .zip file",
             "Export Google Takeout"
         )
         self._card_eml = self._make_card(
             cards, 0, 1, (5, 0),
             self._card_eml_icon,
-            "Dossier .eml",
-            "Dossier de fichiers .eml"
+            ".eml folder",
+            "Folder of .eml files"
         )
         self._bind_card(self._card_mbox, self._select_mbox)
         self._bind_card(self._card_eml, self._select_eml)
@@ -363,14 +363,14 @@ class TakeoutReaderApp(ctk.CTk):
 
         # Help
         ctk.CTkLabel(main,
-                     text="\u24d8  Pas encore d'export ? google.com/takeout",
+                     text="\u24d8  No export yet? google.com/takeout",
                      font=FONT_FOOTER, text_color=TEXT_LO
                      ).pack(anchor="w", padx=2, pady=(4, 8))
 
         # ---- CTA BUTTON (3D effect) ----
         self._cta_btn = ctk.CTkButton(
             main,
-            text="\u25b6   Lancer la conversion",
+            text="\u25b6   Start conversion",
             font=FONT_BTN,
             fg_color=VIOLET,
             text_color=TEXT_HI,
@@ -394,7 +394,7 @@ class TakeoutReaderApp(ctk.CTk):
         pf_inner.pack(fill="x", padx=16, pady=12)
 
         self._status = ctk.CTkLabel(
-            pf_inner, text="En attente...",
+            pf_inner, text="Waiting...",
             font=FONT_BODY, text_color=TEXT_MID, anchor="w"
         )
         self._status.pack(anchor="w")
@@ -429,7 +429,7 @@ class TakeoutReaderApp(ctk.CTk):
         ctk.CTkLabel(self._footer,
             text=(
                 "TakeoutReader v1.0.0 \u00b7 MIT License"
-                " \u00b7 100% offline, zero serveur"
+                " \u00b7 100% offline, zero server"
             ),
             font=FONT_FOOTER, text_color=TEXT_LO
         ).pack()
@@ -511,11 +511,11 @@ class TakeoutReaderApp(ctk.CTk):
     # --- FILE SELECTION ---
     def _select_mbox(self):
         paths = filedialog.askopenfilenames(
-            title="Choisis tes fichiers .mbox ou .zip Takeout",
+            title="Choose your Takeout .mbox or .zip files",
             filetypes=[
-                ("Fichiers mail", "*.mbox"),
-                ("Archives ZIP", "*.zip"),
-                ("Tous", "*.*"),
+                ("Mail files", "*.mbox"),
+                ("ZIP archives", "*.zip"),
+                ("All files", "*.*"),
             ]
         )
         if paths:
@@ -533,7 +533,7 @@ class TakeoutReaderApp(ctk.CTk):
 
     def _select_eml(self):
         folder = filedialog.askdirectory(
-            title="Choisis le dossier contenant des .eml"
+            title="Choose the folder containing .eml files"
         )
         if folder:
             self._selected_files = [folder]
@@ -551,9 +551,9 @@ class TakeoutReaderApp(ctk.CTk):
             return
         self._running = True
         self._cta_btn.configure(
-            state="disabled", text="Conversion en cours..."
+            state="disabled", text="Converting..."
         )
-        self._status.configure(text="Demarrage...", text_color=TEXT_HI)
+        self._status.configure(text="Starting...", text_color=TEXT_HI)
         self._pbar.set(0)
         self._progress = 0.0
         self._core_failed = False
@@ -587,7 +587,7 @@ class TakeoutReaderApp(ctk.CTk):
             self._signal_done(True)
         except Exception as e:
             import traceback
-            self._log_queue.put(f"[ERREUR] {e}")
+            self._log_queue.put(f"[ERROR] {e}")
             self._log_queue.put(traceback.format_exc())
             self._signal_done(False)
         finally:
@@ -630,14 +630,14 @@ class TakeoutReaderApp(ctk.CTk):
         ml = msg.lower().strip()
 
         if "detection diagnostics" in ml:
-            self._status.configure(text="Detection des sources...")
-            self._phase.configure(text="Recherche des fichiers mail")
+            self._status.configure(text="Detecting sources...")
+            self._phase.configure(text="Locating mail files")
             self._set_progress(0.03)
         elif "[zip]" in ml and "temp cleaned" not in ml:
-            self._status.configure(text="Extraction de l'archive ZIP...")
+            self._status.configure(text="Extracting ZIP archive...")
             self._set_progress(0.04)
         elif "multi-source merge" in ml:
-            self._status.configure(text="Fusion des sources...")
+            self._status.configure(text="Merging multiple sources...")
             self._set_progress(0.05)
 
         # [1] Parsing (0.05 -> 0.45), split evenly across sources
@@ -645,62 +645,62 @@ class TakeoutReaderApp(ctk.CTk):
         if src:
             i, n = int(src.group(1)), max(int(src.group(2)), 1)
             self._src_pos = (i, n)
-            self._status.configure(text=f"Lecture de la source {i}/{n}...")
-            self._phase.configure(text=f"Phase 1/4 : Lecture des mails (source {i}/{n})")
+            self._status.configure(text=f"Reading source {i}/{n}...")
+            self._phase.configure(text=f"Phase 1/4: Reading mail (source {i}/{n})")
             self._set_progress(0.05 + (i - 1) / n * 0.40)
         elif re.search(r"(^|\s)parse( eml)? --|-- parse$", ml):
-            self._status.configure(text="Analyse des mails...")
+            self._status.configure(text="Parsing mails...")
             if not self._phase.cget("text").startswith("Phase 1/4"):
-                self._phase.configure(text="Phase 1/4 : Lecture des mails")
+                self._phase.configure(text="Phase 1/4: Reading mail")
             self._set_progress(0.08)
         elif ml.startswith("...") and "unique" in ml and "dupes" in ml:
             count = ml[3:].split("|")[0].strip()
-            self._status.configure(text=f"Analyse des mails... {count}")
+            self._status.configure(text=f"Parsing mails... {count}")
             i, n = self._src_pos
             self._set_progress(min(self._progress + 0.01, 0.04 + i / n * 0.40))
         elif ml.startswith("results"):
             i, n = self._src_pos
             if i >= n:
-                self._status.configure(text="Analyse terminee")
-                self._phase.configure(text="Phase 2/4 : Deduplication et conversations")
+                self._status.configure(text="Parsing complete")
+                self._phase.configure(text="Phase 2/4: Deduplication & threads")
             else:
-                self._status.configure(text=f"Source {i}/{n} analysee")
+                self._status.configure(text=f"Source {i}/{n} parsed")
             self._set_progress(0.05 + i / n * 0.40)
         elif ml.startswith("merge results"):
-            self._status.configure(text="Analyse terminee")
-            self._phase.configure(text="Phase 2/4 : Deduplication et conversations")
+            self._status.configure(text="Parsing complete")
+            self._phase.configure(text="Phase 2/4: Deduplication & threads")
             self._set_progress(0.45)
 
         # [2] Output: attachments, data files, index.html
         elif "[output]" in ml and "generating" in ml:
-            self._status.configure(text="Generation de l'archive...")
-            self._phase.configure(text="Phase 3/4 : Pieces jointes")
+            self._status.configure(text="Generating archive...")
+            self._phase.configure(text="Phase 3/4: Attachments")
             self._set_progress(0.50)
         elif "[pj" in ml:
-            self._status.configure(text="Extraction des pieces jointes...")
-            self._phase.configure(text="Phase 3/4 : Pieces jointes")
+            self._status.configure(text="Extracting attachments...")
+            self._phase.configure(text="Phase 3/4: Attachments")
             self._set_progress(0.55)
         elif ml.startswith("mails.js") or ml.startswith("bodies.js"):
-            self._status.configure(text="Ecriture de l'archive HTML...")
-            self._phase.configure(text="Phase 4/4 : Creation archive")
+            self._status.configure(text="Writing HTML archive...")
+            self._phase.configure(text="Phase 4/4: Building archive")
             self._set_progress(0.75)
         elif ml.startswith("index.html:") or ("[output]" in ml and "total" in ml):
             self._set_progress(0.82)
 
         # [3] Validation + summary
         elif ml.startswith("validation ok"):
-            self._status.configure(text="Validation reussie")
+            self._status.configure(text="Validation passed")
             self._set_progress(0.95)
         elif ml.startswith("validation failed"):
             self._core_failed = True
-            self._status.configure(text="Echec de la validation", text_color=TEXT_ERROR)
+            self._status.configure(text="Validation failed", text_color=TEXT_ERROR)
         elif ml == "validation":
-            self._status.configure(text="Validation...")
-            self._phase.configure(text="Verification de l'archive generee")
+            self._status.configure(text="Validating output...")
+            self._phase.configure(text="Checking the generated archive")
             self._set_progress(0.85)
         elif "final summary" in ml:
-            self._status.configure(text="Termine !")
-            self._phase.configure(text="Conversion reussie")
+            self._status.configure(text="Done!")
+            self._phase.configure(text="Conversion complete")
             self._set_progress(1.0)
 
         # Aborts are printed, not raised: core.main() returns normally
@@ -712,25 +712,25 @@ class TakeoutReaderApp(ctk.CTk):
     def _on_done(self, ok):
         self._running = False
         self._cta_btn.configure(
-            state="normal", text="\u25b6   Lancer la conversion"
+            state="normal", text="\u25b6   Start conversion"
         )
         ok = ok and not self._core_failed
         if ok:
             self._status.configure(
-                text="\u2714  Conversion reussie !",
+                text="\u2714  Conversion complete!",
                 text_color=TEXT_SUCCESS
             )
             self._pbar.set(1.0)
             self._phase.configure(
-                text="Double-clic INDEX_GMAIL.html pour ouvrir"
-                " votre archive"
+                text="Double-click INDEX_GMAIL.html to open"
+                " your archive"
             )
         else:
             self._status.configure(
-                text="\u274c  Erreur pendant la conversion",
+                text="\u274c  Error during conversion",
                 text_color=TEXT_ERROR
             )
-            self._phase.configure(text="Consultez le log ci-dessous")
+            self._phase.configure(text="See the log below")
 
     def _append_log(self, text):
         self._log.configure(state="normal")

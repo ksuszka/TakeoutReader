@@ -114,11 +114,11 @@ def generate_output(mails: list[MailDict], output_dir: str) -> tuple[float, str]
     tid_count = Counter(m["tid"] for m in mails if m.get("tid"))
     threads_multi = sum(1 for c in tid_count.values() if c > 1)
 
-    cat_order = ["Perso", "Achats", "Banque", "Newsletter", "Notif", "Social"]
-    cat_emoji = {"Perso": "&#9993;", "Achats": "&#128230;", "Banque": "&#127974;",
-                 "Newsletter": "&#128240;", "Notif": "&#128276;", "Social": "&#128172;"}
-    cat_colors = {"Perso": "#4FC3F7", "Achats": "#FFB74D", "Banque": "#81C784",
-                  "Newsletter": "#BA68C8", "Notif": "#90A4AE", "Social": "#F06292"}
+    cat_order = ["Personal", "Shopping", "Banking", "Newsletter", "Notifications", "Social"]
+    cat_emoji = {"Personal": "&#9993;", "Shopping": "&#128230;", "Banking": "&#127974;",
+                 "Newsletter": "&#128240;", "Notifications": "&#128276;", "Social": "&#128172;"}
+    cat_colors = {"Personal": "#4FC3F7", "Shopping": "#FFB74D", "Banking": "#81C784",
+                  "Newsletter": "#BA68C8", "Notifications": "#90A4AE", "Social": "#F06292"}
 
     max_yr = max(year_stats.values()) if year_stats else 1
     dash_cats = ""
@@ -154,7 +154,7 @@ def generate_output(mails: list[MailDict], output_dir: str) -> tuple[float, str]
     # This is a single-file SPA. Yes, it's a massive f-string. That's on purpose:
     # one file = no broken links when users move the archive around.
     index_html = f'''<!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -243,7 +243,7 @@ select:focus{{border-color:var(--ac);box-shadow:var(--glow)}}
 .re{{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--t3);font-size:14px;text-align:center;line-height:2.2}}
 .rh{{padding:18px 24px;border-bottom:1px solid var(--brd);flex-shrink:0;animation:fadeUp .25s}}
 .rs{{font-size:18px;font-weight:700;color:var(--t);margin-bottom:12px;line-height:1.35}}
-.rm{{display:grid;grid-template-columns:55px 1fr;gap:3px 10px;font-size:12px}}
+.rm{{display:grid;grid-template-columns:64px 1fr;gap:3px 10px;font-size:12px}}
 .rm .k{{color:var(--t3);text-align:right}}.rm .v{{color:var(--t2);word-break:break-all}}
 .rlbs{{padding:6px 20px;border-bottom:1px solid var(--brd);display:flex;flex-wrap:wrap;gap:4px;flex-shrink:0}}
 .rlbs .rlb{{padding:2px 8px;background:var(--bg3);border:1px solid var(--brd);border-radius:4px;font-size:11px;color:var(--t2)}}
@@ -304,54 +304,54 @@ body.light .mr.sel{{background:#E8EAF630}}
   <h1 id="logo">&#9993; Gmail Archive</h1>
   <div class="stats">
     <span><b>{nb:,}</b> mails</span>
-    <span><b>{total_pj:,}</b> PJ</span>
+    <span><b>{total_pj:,}</b> attachments</span>
     <span><b>{len(all_labels)}</b> labels</span>
     <span><b>{date_min}-{date_max}</b></span>
   </div>
   <div class="hdr-r">
-    <button class="cmdb" id="stB" title="Statistiques">&#128202;</button>
-    <button class="cmdb" id="cmdB" title="Ctrl+K">&#8984; K</button>
-    <button class="thb" id="thB" title="Theme">&#9788;</button>
+    <button class="cmdb" id="stB" title="Statistics">&#128202;</button>
+    <button class="cmdb" id="cmdB" title="Command palette (Ctrl+K)">&#8984; K</button>
+    <button class="thb" id="thB" title="Toggle theme">&#9788;</button>
   </div>
 </div>
 <div class="ctl">
-  <div class="sbw"><input type="text" class="sb" id="sI" placeholder="Rechercher..."></div>
-  <select id="cF"><option value="">&#128193; Categorie</option></select>
-  <select id="yF"><option value="">&#128197; Annee</option></select>
+  <div class="sbw"><input type="text" class="sb" id="sI" placeholder="Search..."></div>
+  <select id="cF"><option value="">&#128193; Category</option></select>
+  <select id="yF"><option value="">&#128197; Year</option></select>
   <select id="lF"><option value="">&#127991; Labels</option></select>
-  <select id="fF"><option value="">&#128100; Expediteur</option></select>
-  <select id="pF"><option value="">&#128206; PJ</option><option value="y">Avec PJ</option><option value="n">Sans PJ</option></select>
-  <select id="dF"><option value="">&#128229; Boite</option><option value="inbox">Recus</option><option value="sent">Envoyes</option><option value="spam">Spam</option><option value="trash">Corbeille</option></select>
-  <label class="tgl" id="bsL"><input type="checkbox" id="bS"> &#128196; corps</label>
+  <select id="fF"><option value="">&#128100; Sender</option></select>
+  <select id="pF"><option value="">&#128206; Attachments</option><option value="y">With attachments</option><option value="n">Without attachments</option></select>
+  <select id="dF"><option value="">&#128229; Mailbox</option><option value="inbox">Inbox</option><option value="sent">Sent</option><option value="spam">Spam</option><option value="trash">Trash</option></select>
+  <label class="tgl" id="bsL" title="Also search inside message bodies"><input type="checkbox" id="bS"> &#128196; body</label>
   <span class="bld" id="bld"></span>
   <span class="cnt" id="cE"></span>
 </div>
 <div class="stb" id="stbar">
-  <span class="sc" id="sCnt">0 selectionne(s)</span>
+  <span class="sc" id="sCnt">0 selected</span>
   <button onclick="selPage()">&#9745; Page</button>
-  <button onclick="selAll()">&#9745; Tous (filtre)</button>
-  <button onclick="selNone()">&#9746; Aucun</button>
+  <button onclick="selAll()">&#9745; All (filtered)</button>
+  <button onclick="selNone()">&#9746; None</button>
   <span class="sep"></span>
-  <button onclick="hideSelected()" class="hid">&#128683; Masquer</button>
-  <button class="exp" onclick="exportSel()">&#128190; Exporter HTML</button>
+  <button onclick="hideSelected()" class="hid">&#128683; Hide</button>
+  <button class="exp" onclick="exportSel()">&#128190; Export HTML</button>
 </div>
 <div class="dash-ov" id="dashOv">
 <div class="dash" id="dash">
-  <button class="dash-x" onclick="closeStats()">&times;</button>
-  <div class="dash-t">&#128202; Ton archive Gmail<small>{nb:,} mails &middot; {date_min} a {date_max}</small></div>
-  <div class="dash-s"><div><b>{nb:,}</b> mails</div><div><b>{total_pj:,}</b> pieces jointes</div><div><b>{len(all_labels)}</b> labels</div><div><b>{threads_multi:,}</b> conversations</div></div>
+  <button class="dash-x" onclick="closeStats()" title="Close">&times;</button>
+  <div class="dash-t">&#128202; Your Gmail archive<small>{nb:,} mails &middot; {date_min} to {date_max}</small></div>
+  <div class="dash-s"><div><b>{nb:,}</b> mails</div><div><b>{total_pj:,}</b> attachments</div><div><b>{len(all_labels)}</b> labels</div><div><b>{threads_multi:,}</b> conversations</div></div>
   <div class="dcs">{dash_cats}</div>
-  <div class="dyr"><div class="dyr-t">Mails par annee</div>{dash_years}</div>
-  <div class="dss"><div class="dss-t">Top expediteurs</div>{dash_snd}</div>
+  <div class="dyr"><div class="dyr-t">Mails per year</div>{dash_years}</div>
+  <div class="dss"><div class="dss-t">Top senders</div>{dash_snd}</div>
 </div>
 </div>
 <div class="main" id="mainP">
   <div class="lp"><div class="ls" id="ls"></div><div class="pgn" id="pg"></div></div>
-  <div class="rp" id="rp"><div class="re"><div style="font-size:48px;opacity:.3;margin-bottom:12px">&#9993;</div>Selectionne un mail<br><small style="color:var(--t3)">j/k naviguer &middot; / recherche &middot; Ctrl+K commandes &middot; Esc reset</small></div></div>
+  <div class="rp" id="rp"><div class="re"><div style="font-size:48px;opacity:.3;margin-bottom:12px">&#9993;</div>Select a mail<br><small style="color:var(--t3)">j/k navigate &middot; / search &middot; Ctrl+K commands &middot; Esc reset</small></div></div>
 </div>
-<div class="cpo" id="cpo"><div class="cpb"><input class="cpi" id="cpI" placeholder="&#128269; Rechercher label, expediteur, annee, categorie..."><div class="cpr" id="cpR"></div></div></div>
-<div class="kh">j/k &middot; / recherche &middot; Ctrl+K commandes &middot; Esc reset</div>
-<div class="foot">Genere {now} &middot; TakeoutReader</div>
+<div class="cpo" id="cpo"><div class="cpb"><input class="cpi" id="cpI" placeholder="&#128269; Search label, sender, year, category..."><div class="cpr" id="cpR"></div></div></div>
+<div class="kh">j/k &middot; / search &middot; Ctrl+K commands &middot; Esc reset</div>
+<div class="foot">Generated {now} &middot; TakeoutReader</div>
 <script src="mails.js"></script>
 <script>
 "use strict";
@@ -385,7 +385,7 @@ var sel={{}};  // D-index → true (selected)
 var hidden={{}}; // D-index → true (hidden)
 function updSelBar(){{
 var n=Object.keys(sel).length;
-sCnt.textContent=n+" selectionne"+(n>1?"s":"");
+sCnt.textContent=n+" selected";
 if(n>0)stbar.classList.add("on");else stbar.classList.remove("on");
 }}
 function tgSel(fi,ev){{
@@ -417,7 +417,7 @@ function restoreHidden(){{hidden={{}};af();}}
 // Export selection as standalone HTML download
 function exportSel(){{
 var keys=Object.keys(sel);if(!keys.length)return;
-var h="<!DOCTYPE html><html lang=\\"fr\\"><head><meta charset=\\"UTF-8\\"><title>Gmail Export - "+keys.length+" mails</title>"
+var h="<!DOCTYPE html><html lang=\\"en\\"><head><meta charset=\\"UTF-8\\"><title>Gmail Export - "+keys.length+" mails</title>"
 +"<style>*{{margin:0;padding:0;box-sizing:border-box}}body{{background:#0A0A0A;color:#E0E0E0;font-family:'Segoe UI',system-ui,sans-serif;padding:20px;max-width:900px;margin:0 auto}}"
 +"h1{{font-size:20px;margin-bottom:20px;color:#fff}}"
 +".m{{border:1px solid #333;border-radius:8px;margin-bottom:12px;overflow:hidden}}"
@@ -435,7 +435,7 @@ var di=parseInt(keys[i]);var m=D[di];
 var body=(BL&&B&&di>=0)?B[di]:"";
 h+="<div class=\\"m\\" onclick=\\"this.classList.toggle('exp')\\">"
 +"<div class=\\"mh\\"><span class=\\"mf\\">"+esc(m.f)+" &mdash; "+esc(m.s)+"</span><span class=\\"md\\">"+esc(m.d)+"</span></div>"
-+"<div class=\\"ms\\">A: "+esc(m.to)+"</div>"
++"<div class=\\"ms\\">To: "+esc(m.to)+"</div>"
 +"<div class=\\"mb\\">"+esc(body)+"</div></div>";
 }}
 h+="</body></html>";
@@ -465,21 +465,21 @@ cpR=document.getElementById("cpR");
 
 // === LAZY LOAD BODIES ===
 bsL.classList.add("dis");
-bld.textContent="chargement corps...";
+bld.textContent="loading bodies...";
 var bScript=document.createElement("script");
 bScript.src="bodies.js";
-bScript.onload=function(){{BL=true;bsL.classList.remove("dis");bld.textContent="corps charge";setTimeout(function(){{bld.textContent="";}},3000);}};
-bScript.onerror=function(){{bld.textContent="corps indisponible";}};
+bScript.onload=function(){{BL=true;bsL.classList.remove("dis");bld.textContent="bodies loaded";setTimeout(function(){{bld.textContent="";}},3000);}};
+bScript.onerror=function(){{bld.textContent="bodies unavailable";}};
 document.body.appendChild(bScript);
 
-var catC={{"Perso":"#4FC3F7","Achats":"#FFB74D","Banque":"#81C784","Newsletter":"#BA68C8","Notif":"#90A4AE","Social":"#F06292"}};
+var catC={{"Personal":"#4FC3F7","Shopping":"#FFB74D","Banking":"#81C784","Newsletter":"#BA68C8","Notifications":"#90A4AE","Social":"#F06292"}};
 thB.addEventListener("click",function(){{document.body.classList.toggle("light");thB.innerHTML=document.body.classList.contains("light")?"&#9789;":"&#9788;";}});
 function avH(s){{var h=0;for(var i=0;i<s.length;i++){{h=s.charCodeAt(i)+((h<<5)-h);}}return Math.abs(h)%360;}}
 function avI(n){{if(!n)return"?";var p=n.trim().split(/\\s+/);if(p.length>=2)return(p[0][0]+p[1][0]).toUpperCase();return n.substring(0,Math.min(2,n.length)).toUpperCase();}}
 
 // Dropdowns
 var ccnt={{}};D.forEach(function(m){{ccnt[m.cat]=(ccnt[m.cat]||0)+1;}});
-["Perso","Achats","Banque","Newsletter","Notif","Social"].forEach(function(c){{if(!ccnt[c])return;var o=document.createElement("option");o.value=c;o.textContent=c+" ("+ccnt[c]+")";cF.appendChild(o);}});
+["Personal","Shopping","Banking","Newsletter","Notifications","Social"].forEach(function(c){{if(!ccnt[c])return;var o=document.createElement("option");o.value=c;o.textContent=c+" ("+ccnt[c]+")";cF.appendChild(o);}});
 var lc={{}};D.forEach(function(m){{var arr=m.labels||[m.l];for(var i=0;i<arr.length;i++){{lc[arr[i]]=(lc[arr[i]]||0)+1;}}}});
 Object.keys(lc).sort().forEach(function(l){{var o=document.createElement("option");o.value=l;o.textContent=l+" ("+lc[l]+")";lF.appendChild(o);}});
 var yrs={{}};D.forEach(function(m){{var y=m.ds.substring(0,4);if(y!=="0000")yrs[y]=(yrs[y]||0)+1;}});
@@ -490,8 +490,8 @@ top30.forEach(function(s){{var o=document.createElement("option");o.value=s;o.te
 
 function esc(s){{var d=document.createElement("div");d.textContent=s;return d.innerHTML;}}
 function cpTxt(text,btn){{if(navigator.clipboard&&navigator.clipboard.writeText){{navigator.clipboard.writeText(text).then(function(){{cpOk(btn);}}).catch(function(){{cpFb(text,btn);}});}}else{{cpFb(text,btn);}}}}
-function cpFb(text,btn){{var ta=document.createElement("textarea");ta.value=text;ta.style.cssText="position:fixed;left:-9999px";document.body.appendChild(ta);ta.select();try{{document.execCommand("copy");cpOk(btn);}}catch(e){{btn.textContent="Echec";}}document.body.removeChild(ta);}}
-function cpOk(btn){{var orig=btn.getAttribute("data-label")||btn.textContent;btn.textContent="Copie !";setTimeout(function(){{btn.textContent=orig;}},1500);}}
+function cpFb(text,btn){{var ta=document.createElement("textarea");ta.value=text;ta.style.cssText="position:fixed;left:-9999px";document.body.appendChild(ta);ta.select();try{{document.execCommand("copy");cpOk(btn);}}catch(e){{btn.textContent="Failed";}}document.body.removeChild(ta);}}
+function cpOk(btn){{var orig=btn.getAttribute("data-label")||btn.textContent;btn.textContent="Copied!";setTimeout(function(){{btn.textContent=orig;}},1500);}}
 
 // Stats modal open/close
 function openStats(){{dashOv.classList.add("on");}}
@@ -506,20 +506,20 @@ function dSnd(s){{closeStats();fF.value=s;af();sI.focus();}}
 var cpSel=0,cpItems=[];
 function buildPaletteItems(){{
 cpItems=[];
-cpItems.push({{t:"&#128202; Statistiques",k:"dashboard stats statistiques",fn:function(){{closePalette();openStats();}}}});
-cpItems.push({{t:"&#128270; Reset filtres",k:"reset filtres tous browse",fn:function(){{closePalette();cF.value="";yF.value="";fF.value="";lF.value="";pF.value="";dF.value="";sI.value="";bS.checked=false;af();}}}});
-["Perso","Achats","Banque","Newsletter","Notif","Social"].forEach(function(c){{if(!ccnt[c])return;cpItems.push({{t:"&#128193; "+c+" ("+ccnt[c]+")",k:"categorie "+c.toLowerCase(),fn:function(){{closePalette();cF.value=c;yF.value="";fF.value="";lF.value="";pF.value="";sI.value="";af();}}}});}});
-Object.keys(yrs).sort().reverse().forEach(function(y){{cpItems.push({{t:"&#128197; "+y+" ("+yrs[y]+")",k:"annee "+y,fn:function(){{closePalette();yF.value=y;af();}}}});}});
-top30.slice(0,15).forEach(function(s){{cpItems.push({{t:"&#128100; "+s+" ("+sndC[s]+")",k:"expediteur "+s.toLowerCase(),fn:function(){{closePalette();fF.value=s;af();}}}});}});
+cpItems.push({{t:"&#128202; Statistics",k:"dashboard stats statistics",fn:function(){{closePalette();openStats();}}}});
+cpItems.push({{t:"&#128270; Reset filters",k:"reset filters clear all browse",fn:function(){{closePalette();cF.value="";yF.value="";fF.value="";lF.value="";pF.value="";dF.value="";sI.value="";bS.checked=false;af();}}}});
+["Personal","Shopping","Banking","Newsletter","Notifications","Social"].forEach(function(c){{if(!ccnt[c])return;cpItems.push({{t:"&#128193; "+c+" ("+ccnt[c]+")",k:"category "+c.toLowerCase(),fn:function(){{closePalette();cF.value=c;yF.value="";fF.value="";lF.value="";pF.value="";sI.value="";af();}}}});}});
+Object.keys(yrs).sort().reverse().forEach(function(y){{cpItems.push({{t:"&#128197; "+y+" ("+yrs[y]+")",k:"year "+y,fn:function(){{closePalette();yF.value=y;af();}}}});}});
+top30.slice(0,15).forEach(function(s){{cpItems.push({{t:"&#128100; "+s+" ("+sndC[s]+")",k:"sender from "+s.toLowerCase(),fn:function(){{closePalette();fF.value=s;af();}}}});}});
 Object.keys(lc).sort().forEach(function(l){{cpItems.push({{t:"&#127991; "+l+" ("+lc[l]+")",k:"label "+l.toLowerCase(),fn:function(){{closePalette();lF.value=l;af();}}}});}});
-cpItems.push({{t:"&#9728; Theme clair",k:"theme light clair",fn:function(){{closePalette();document.body.classList.add("light");thB.innerHTML="&#9789;";}}}});
-cpItems.push({{t:"&#9790; Theme sombre",k:"theme dark sombre",fn:function(){{closePalette();document.body.classList.remove("light");thB.innerHTML="&#9788;";}}}});
-cpItems.push({{t:"&#128206; Avec PJ uniquement",k:"pieces jointes attachments",fn:function(){{closePalette();pF.value="y";af();}}}});
-cpItems.push({{t:"&#9850; Restaurer masques",k:"restaurer masques hidden",fn:function(){{closePalette();restoreHidden();}}}});
-cpItems.push({{t:"&#128229; Mails recus",k:"recus inbox boite reception",fn:function(){{closePalette();dF.value="inbox";af();}}}});
-cpItems.push({{t:"&#128228; Mails envoyes",k:"envoyes sent",fn:function(){{closePalette();dF.value="sent";af();}}}});
-cpItems.push({{t:"&#128165; Voir spam",k:"spam junk",fn:function(){{closePalette();dF.value="spam";af();}}}});
-cpItems.push({{t:"&#128465; Voir corbeille",k:"corbeille trash poubelle",fn:function(){{closePalette();dF.value="trash";af();}}}});
+cpItems.push({{t:"&#9728; Light theme",k:"theme light",fn:function(){{closePalette();document.body.classList.add("light");thB.innerHTML="&#9789;";}}}});
+cpItems.push({{t:"&#9790; Dark theme",k:"theme dark",fn:function(){{closePalette();document.body.classList.remove("light");thB.innerHTML="&#9788;";}}}});
+cpItems.push({{t:"&#128206; With attachments only",k:"attachments files",fn:function(){{closePalette();pF.value="y";af();}}}});
+cpItems.push({{t:"&#9850; Restore hidden",k:"restore hidden unhide",fn:function(){{closePalette();restoreHidden();}}}});
+cpItems.push({{t:"&#128229; Received mail",k:"inbox received",fn:function(){{closePalette();dF.value="inbox";af();}}}});
+cpItems.push({{t:"&#128228; Sent mail",k:"sent outbox",fn:function(){{closePalette();dF.value="sent";af();}}}});
+cpItems.push({{t:"&#128165; Show spam",k:"spam junk",fn:function(){{closePalette();dF.value="spam";af();}}}});
+cpItems.push({{t:"&#128465; Show trash",k:"trash bin deleted",fn:function(){{closePalette();dF.value="trash";af();}}}});
 }}
 buildPaletteItems();
 function openPalette(){{cpo.classList.add("on");cpI.value="";cpSel=0;renderPalette("");cpI.focus();}}
@@ -529,7 +529,7 @@ var fl=cpItems;
 if(q){{var ws=q.toLowerCase().split(/\\s+/);fl=cpItems.filter(function(it){{for(var i=0;i<ws.length;i++)if(it.k.indexOf(ws[i])===-1)return false;return true;}});}}
 if(cpSel>=fl.length)cpSel=Math.max(0,fl.length-1);
 var h="";for(var i=0;i<Math.min(fl.length,12);i++){{var cls=i===cpSel?"cpri sel":"cpri";h+="<div class=\\""+cls+"\\" data-pi=\\""+i+"\\">"+fl[i].t+"</div>";}}
-if(!fl.length)h="<div class=\\"cpri\\" style=\\"color:var(--t3)\\">Aucun resultat</div>";
+if(!fl.length)h="<div class=\\"cpri\\" style=\\"color:var(--t3)\\">No results</div>";
 cpR.innerHTML=h;
 var els=cpR.querySelectorAll("[data-pi]");for(var i=0;i<els.length;i++){{(function(idx){{els[idx].addEventListener("click",function(){{
 var f2=cpItems;if(cpI.value){{var ws2=cpI.value.toLowerCase().split(/\\s+/);f2=cpItems.filter(function(it){{for(var j=0;j<ws2.length;j++)if(it.k.indexOf(ws2[j])===-1)return false;return true;}});}}
@@ -583,7 +583,7 @@ var m=sl[j],idx=s+j;
 var di=gDi(m);var isSel=!!sel[di];
 var cls=(idx===si?"mr act":"mr")+(isSel?" sel":"");
 var chk=isSel?" checked":"";
-var pjt=m.p>0?"<span class=\\"pt\\">"+m.p+" PJ</span>":"";
+var pjt=m.p>0?"<span class=\\"pt\\" title=\\"Attachments\\">&#128206; "+m.p+"</span>":"";
 var thn=thLen(m);var tht=thn>1?"<span class=\\"thb2\\">"+thn+" msgs</span>":"";
 var arr=m.labels||[m.l];var lbh="<span class=\\"lb\\">"+esc(arr[0])+"</span>";
 if(arr.length>1)lbh+="<span class=\\"lb2\\">+"+String(arr.length-1)+"</span>";
@@ -600,7 +600,7 @@ h+="<div class=\\""+cls+"\\" data-i=\\""+idx+"\\" onclick=\\"sm("+idx+")\\">"
 +"</div></div>";}}
 ls.innerHTML=h;
 var hn=Object.keys(hidden).length;
-var htxt=hn>0?" <span style=\\"color:var(--ac);cursor:pointer\\" onclick=\\"restoreHidden()\\">"+hn+" masque"+(hn>1?"s":"")+", restaurer</span>":"";
+var htxt=hn>0?" <span style=\\"color:var(--ac);cursor:pointer\\" onclick=\\"restoreHidden()\\">"+hn+" hidden, restore</span>":"";
 cE.innerHTML=F.length.toLocaleString()+" mail"+(F.length>1?"s":"")+htxt;
 var tp=Math.ceil(F.length/pp);
 pgD.innerHTML="<button onclick=\\"gp("+(pg-1)+")\\""+( pg<1?" disabled":"")+">&#8592;</button><span class=\\"pi\\">"+(pg+1)+"/"+Math.max(tp,1)+"</span><button onclick=\\"gp("+(pg+1)+")\\""+( pg>=tp-1?" disabled":"")+">&#8594;</button>";}}
@@ -620,11 +620,11 @@ if(!isThread){{
   // === SINGLE MAIL VIEW ===
   var cc=catC[m.cat]||"#888";
   var h="<div class=\\"rh\\"><div class=\\"rs\\">"+esc(m.s)+"</div><div class=\\"rm\\">"
-  +"<span class=\\"k\\">De</span><span class=\\"v\\">"+esc(m.ff)+"</span>"
-  +"<span class=\\"k\\">A</span><span class=\\"v\\">"+esc(m.to)+"</span>";
+  +"<span class=\\"k\\">From</span><span class=\\"v\\">"+esc(m.ff)+"</span>"
+  +"<span class=\\"k\\">To</span><span class=\\"v\\">"+esc(m.to)+"</span>";
   if(m.cc)h+="<span class=\\"k\\">Cc</span><span class=\\"v\\">"+esc(m.cc)+"</span>";
   h+="<span class=\\"k\\">Date</span><span class=\\"v\\">"+esc(m.d)+"</span>"
-  +"<span class=\\"k\\">Cat.</span><span class=\\"v\\" style=\\"color:"+cc+"\\">"+esc(m.cat||"")+"</span>"
+  +"<span class=\\"k\\">Category</span><span class=\\"v\\" style=\\"color:"+cc+"\\">"+esc(m.cat||"")+"</span>"
   +"</div></div>";
   var arr=m.labels||[m.l];
   if(arr.length>0){{h+="<div class=\\"rlbs\\">";for(var g=0;g<arr.length;g++){{h+="<span class=\\"rlb\\">"+esc(arr[g])+"</span>";}}h+="</div>";}}
@@ -632,14 +632,14 @@ if(!isThread){{
   h+="<div class=\\"rb\\">";
   var body=(BL&&B&&gIdx>=0)?B[gIdx]:"";
   if(body){{h+="<pre>"+esc(body)+"</pre>";}}
-  else if(!BL){{h+="<div class=\\"emp\\">Chargement du corps en cours...</div>";}}
-  else{{h+="<div class=\\"emp\\">Aucun contenu texte extrait.</div>";}}
+  else if(!BL){{h+="<div class=\\"emp\\">Loading message body...</div>";}}
+  else{{h+="<div class=\\"emp\\">No text content extracted.</div>";}}
   h+="</div>";
   rp.innerHTML=h;
 }} else {{
   // === THREAD VIEW (conversation) ===
   var h="<div class=\\"rh\\"><div class=\\"rs\\">"+esc(m.s)+"</div>"
-  +"<div style=\\"font-size:12px;color:var(--t3);margin-top:4px\\">"+tids.length+" messages dans cette conversation</div></div>";
+  +"<div style=\\"font-size:12px;color:var(--t3);margin-top:4px\\">"+tids.length+" messages in this conversation</div></div>";
   h+="<div class=\\"tv\\">";
   for(var t=0;t<tids.length;t++){{
     var ti=tids[t];var tm=D[ti];
@@ -655,7 +655,7 @@ if(!isThread){{
     +"<span class=\\"arr\\">&#9654;</span>"
     +"</div>";
     h+="<div class=\\"tmb\\">";
-    if(tm.to)h+="<div style=\\"font-size:11px;color:var(--t3);margin-top:6px\\">A: "+esc(tm.to)+"</div>";
+    if(tm.to)h+="<div style=\\"font-size:11px;color:var(--t3);margin-top:6px\\">To: "+esc(tm.to)+"</div>";
     if(tm.pj&&tm.pj.length>0){{
       h+="<div class=\\"tmpj\\">";
       for(var p2=0;p2<tm.pj.length;p2++){{if(tm.pjp&&tm.pjp[p2]){{h+="<a class=\\"tmpji\\" href=\\""+esc(tm.pjp[p2])+"\\" target=\\"_blank\\" style=\\"text-decoration:none;color:var(--t2)\\">&#128206; "+esc(tm.pj[p2])+"</a>";}}else{{h+="<span class=\\"tmpji\\">&#128206; "+esc(tm.pj[p2])+"</span>";}}}}
@@ -663,8 +663,8 @@ if(!isThread){{
     }}
     var tbody=(BL&&B&&ti>=0)?B[ti]:"";
     if(tbody){{h+="<pre>"+esc(tbody)+"</pre>";}}
-    else if(!BL){{h+="<div class=\\"emp\\">Chargement...</div>";}}
-    else{{h+="<div class=\\"emp\\">Aucun contenu texte.</div>";}}
+    else if(!BL){{h+="<div class=\\"emp\\">Loading...</div>";}}
+    else{{h+="<div class=\\"emp\\">No text content.</div>";}}
     h+="</div></div>";
   }}
   h+="</div>";
