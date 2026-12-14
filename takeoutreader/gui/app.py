@@ -158,7 +158,10 @@ LOGO_FILE = "takeoutreader_logo.png"
 def get_base_dir():
     if getattr(sys, 'frozen', False):
         return os.path.dirname(sys.executable)
-    return os.path.dirname(os.path.abspath(__file__))
+    # Assets (logo, icon) live in the project root, two levels above gui/app.py
+    here = os.path.dirname(os.path.abspath(__file__))
+    root = os.path.dirname(os.path.dirname(here))
+    return root if os.path.isfile(os.path.join(root, LOGO_FILE)) else here
 
 
 # --- QUEUE WRITER (redirect stdout/stderr) ---
@@ -559,14 +562,8 @@ class TakeoutReaderApp(ctk.CTk):
         threading.Thread(target=self._run_core, daemon=True).start()
 
     def _run_core(self):
-        base = get_base_dir()
-        core_path = os.path.join(base, "takeoutreader_core.py")
-        if not os.path.isfile(core_path):
-            self._log_queue.put(
-                "[ERREUR] takeoutreader_core.py introuvable dans : " + base
-            )
-            self._signal_done(False)
-            return
+        from takeoutreader import __main__ as core
+        core_path = os.path.join(get_base_dir(), "takeoutreader", "__main__.py")
 
         old_stdout, old_stderr = sys.stdout, sys.stderr
         sys.stdout = QueueWriter(self._log_queue, old_stdout)
@@ -577,19 +574,9 @@ class TakeoutReaderApp(ctk.CTk):
             import builtins
             original_argv = sys.argv[:]
             original_input = builtins.input
-            sys.argv = (
-                [core_path] + self._selected_files
-                if self._selected_files
-                else [core_path]
-            )
+            sys.argv = [core_path] + list(self._selected_files or [])
             builtins.input = lambda *a, **kw: ""
 
-            import importlib.util
-            spec = importlib.util.spec_from_file_location(
-                "takeoutreader_core", core_path
-            )
-            core = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(core)
             core.main()
             self._signal_done(True)
         except Exception as e:
@@ -696,7 +683,11 @@ class TakeoutReaderApp(ctk.CTk):
 
 
 # --- ENTRY POINT ---
-if __name__ == "__main__":
+def main():
     ctk.set_appearance_mode("dark")
     ctk.set_default_color_theme("blue")
     TakeoutReaderApp().mainloop()
+
+
+if __name__ == "__main__":
+    main()
