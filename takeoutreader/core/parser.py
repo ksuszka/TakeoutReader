@@ -349,6 +349,12 @@ def _build_mail_dict(message: mailbox.mboxMessage) -> tuple[MailDict, str, list[
     mail_data["trash"] = 1 if labels_lower & {"corbeille", "trash"} else 0
     mail_data["sent"] = 1 if labels_lower & {"envoy\u00e9s", "sent"} else 0
     mail_data["_mid"] = msg_id  # kept for attachment extraction, stripped before JSON
+    # Has a formatted (HTML) body? Exported later by core.htmlbody.
+    try:
+        hp = message.get_body(preferencelist=("html",))
+        mail_data["_hh"] = hp is not None and hp.get_content_type() == "text/html"
+    except Exception:
+        mail_data["_hh"] = False
 
     return mail_data, msg_id, labels, gm_thrid_used
 
@@ -454,6 +460,7 @@ def parse_mbox(
 
             mail_data["_src"] = mbox_path
             mail_data["_src_type"] = "mbox"
+            mail_data["_key"] = total_raw - 1  # position in the mbox (mailbox key)
             mails.append(mail_data)
             if msg_id:
                 seen_ids[msg_id] = len(mails) - 1

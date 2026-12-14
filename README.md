@@ -24,6 +24,7 @@ TakeoutReader converts your `.mbox` (or `.zip` or `.eml` folder) into a **standa
 - **Full-text search** across thousands of emails in milliseconds
 - **Gmail threads** preserved (conversation view, just like Gmail)
 - **Smart categories** — auto-sorted into Personal, Shopping, Banking, Newsletter, Notifications, Social
+- **Formatted view** — HTML mails are shown as they were sent (sandboxed, no scripts, no network), with a plain-text toggle
 - **Attachments** extracted to disk and clickable from the interface
 - **Command palette** (Ctrl+K) for power users
 - **Dark/Light theme** with violet accent
@@ -85,6 +86,7 @@ takeoutreader/
         parser.py        # Parse mbox/eml, dedup, threading
         extractor.py     # Attachment extraction to disk
         renderer.py      # HTML/JS output generation
+        htmlbody.py      # Formatted (HTML) bodies as standalone files
         validator.py     # Post-generation quality checks
     gui/
         app.py           # CustomTkinter GUI

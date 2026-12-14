@@ -21,6 +21,7 @@ from collections import Counter
 from typing import Any
 
 from takeoutreader.core.extractor import extract_pj_to_disk
+from takeoutreader.core.htmlbody import export_html_bodies
 
 MailDict = dict[str, Any]
 
@@ -60,6 +61,9 @@ def generate_output(mails: list[MailDict], output_dir: str) -> tuple[float, str]
     print("  [PJ] Extracting attachments...", flush=True)
     extract_pj_to_disk(mails, output_dir)
 
+    # --- Formatted HTML bodies, one file per mail ---
+    export_html_bodies(mails, output_dir)
+
     # --- mails.js: headers + snippets, no body (keeps file small) ---
     mails_light = []
     bodies = []
@@ -69,6 +73,8 @@ def generate_output(mails: list[MailDict], output_dir: str) -> tuple[float, str]
                                      "spam", "trash", "sent")}
         if "pjp" in m:
             light["pjp"] = m["pjp"]
+        if m.get("h"):
+            light["h"] = 1
         mails_light.append(light)
         bodies.append(m.get("b", ""))
 
@@ -255,6 +261,13 @@ select:focus{{border-color:var(--ac);box-shadow:var(--glow)}}
 .rb{{flex:1;overflow-y:auto;padding:20px 24px}}
 .rb pre{{color:var(--t2);font-size:13px;line-height:1.7;white-space:pre-wrap;word-wrap:break-word;font-family:'Segoe UI',system-ui,sans-serif}}
 .rb .emp{{color:var(--t3);font-style:italic}}
+.rb.hm{{padding:0;display:flex;flex-direction:column;overflow:hidden}}
+.hf{{flex:1;width:100%;min-height:420px;border:0;background:#fff}}
+.tbw .hf{{flex:none;height:520px;margin-top:8px;border-radius:6px}}
+.hbar{{padding:6px 24px 0;text-align:right}}
+.tmb .hbar{{padding:6px 0 0}}
+.hbt{{background:none;border:1px solid rgba(128,128,128,.4);color:var(--t3);font-size:11px;padding:2px 8px;border-radius:4px;cursor:pointer}}
+.hbt:hover{{color:var(--t2)}}
 .kh{{position:fixed;bottom:6px;left:8px;color:var(--t3);font-size:10px;opacity:.35}}
 .foot{{position:fixed;bottom:6px;right:8px;color:var(--t3);font-size:10px;opacity:.35}}
 
@@ -629,12 +642,17 @@ if(!isThread){{
   var arr=m.labels||[m.l];
   if(arr.length>0){{h+="<div class=\\"rlbs\\">";for(var g=0;g<arr.length;g++){{h+="<span class=\\"rlb\\">"+esc(arr[g])+"</span>";}}h+="</div>";}}
   if(m.pj&&m.pj.length>0){{h+="<div class=\\"rpj\\">";for(var p=0;p<m.pj.length;p++){{if(m.pjp&&m.pjp[p]){{h+="<a class=\\"pjit\\" href=\\""+esc(m.pjp[p])+"\\" target=\\"_blank\\">&#128206; "+esc(m.pj[p])+"</a>";}}else{{h+="<span class=\\"pjit\\">&#128206; "+esc(m.pj[p])+"</span>";}}}}h+="</div>";}}
-  h+="<div class=\\"rb\\">";
   var body=(BL&&B&&gIdx>=0)?B[gIdx]:"";
+  if(m.h){{
+    h+="<div class=\\"hbar\\"><button class=\\"hbt\\" onclick=\\"tgHtml(this)\\">Show plain text</button></div>";
+    h+="<div class=\\"rb hm\\">"+hFrame(gIdx)+"<pre style=\\"display:none\\">"+esc(body||"(no plain text version)")+"</pre></div>";
+  }} else {{
+  h+="<div class=\\"rb\\">";
   if(body){{h+="<pre>"+esc(body)+"</pre>";}}
   else if(!BL){{h+="<div class=\\"emp\\">Loading message body...</div>";}}
   else{{h+="<div class=\\"emp\\">No text content extracted.</div>";}}
   h+="</div>";
+  }}
   rp.innerHTML=h;
 }} else {{
   // === THREAD VIEW (conversation) ===
@@ -662,7 +680,8 @@ if(!isThread){{
       h+="</div>";
     }}
     var tbody=(BL&&B&&ti>=0)?B[ti]:"";
-    if(tbody){{h+="<pre>"+esc(tbody)+"</pre>";}}
+    if(tm.h){{h+="<div class=\\"hbar\\"><button class=\\"hbt\\" onclick=\\"tgHtml(this)\\">Show plain text</button></div><div class=\\"tbw\\">"+hFrame(ti)+"<pre style=\\"display:none\\">"+esc(tbody||"(no plain text version)")+"</pre></div>";}}
+    else if(tbody){{h+="<pre>"+esc(tbody)+"</pre>";}}
     else if(!BL){{h+="<div class=\\"emp\\">Loading...</div>";}}
     else{{h+="<div class=\\"emp\\">No text content.</div>";}}
     h+="</div></div>";
@@ -673,6 +692,16 @@ if(!isThread){{
   var curEl=rp.querySelector(".tm.cur");
   if(curEl)setTimeout(function(){{curEl.scrollIntoView({{block:"nearest",behavior:"smooth"}});}},50);
 }}
+}}
+// Formatted (HTML) body in a sandboxed iframe: no scripts, no network (CSP in the file)
+function hFrame(i){{return "<iframe class=\\"hf\\" loading=\\"lazy\\" sandbox=\\"allow-popups allow-popups-to-escape-sandbox\\" src=\\"html/"+String(i).padStart(5,"0")+".html\\"></iframe>";}}
+function tgHtml(btn){{
+var box=btn.parentElement.nextElementSibling;
+var fr=box.querySelector("iframe"),pre=box.querySelector("pre");
+var toText=fr.style.display!=="none";
+fr.style.display=toText?"none":"";pre.style.display=toText?"":"none";
+if(box.classList.contains("rb"))box.classList.toggle("hm",!toText);
+btn.textContent=toText?"Show formatted":"Show plain text";
 }}
 // Toggle thread message expand/collapse
 function tgTm(el){{
