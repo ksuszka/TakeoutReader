@@ -208,6 +208,9 @@ class TakeoutReaderApp(ctk.CTk):
         self._selected_files = []
         self._selected_mode = None
         self._running = False
+        self._progress = 0.0
+        self._core_failed = False
+        self._src_pos = (1, 1)  # (current source, total sources)
         self._log_queue = queue.Queue()
 
         # --- Logo image (charge depuis fichier PNG) ---
@@ -552,6 +555,9 @@ class TakeoutReaderApp(ctk.CTk):
         )
         self._status.configure(text="Demarrage...", text_color=TEXT_HI)
         self._pbar.set(0)
+        self._progress = 0.0
+        self._core_failed = False
+        self._src_pos = (1, 1)
         self._phase.configure(text="")
         self._clear_log()
 
@@ -612,47 +618,103 @@ class TakeoutReaderApp(ctk.CTk):
             pass
         self.after(100, self._poll_queue)
 
-    def _update_progress(self, msg):
-        ml = msg.lower().strip()
-        if "mbox-to-html" in ml and "parse" in ml:
-            self._status.configure(text="Analyse des mails...")
-            self._pbar.set(0.15)
-            self._phase.configure(text="Phase 1/4 : Lecture .mbox")
-        elif "parse =" in ml or "parse eml" in ml:
-            self._status.configure(text="Parsing en cours...")
-            self._pbar.set(0.25)
-        elif "bilan parse" in ml:
-            self._status.configure(text="Analyse terminee")
-            self._pbar.set(0.40)
-            self._phase.configure(text="Phase 2/4 : Deduplication")
-        elif "[pj" in ml or "extraction pj" in ml.replace(" ", ""):
-            self._status.configure(text="Extraction des pieces jointes...")
-            self._pbar.set(0.55)
-            self._phase.configure(text="Phase 3/4 : Pieces jointes")
-        elif "[output]" in ml and "generation" in ml:
-            self._status.configure(text="Generation HTML...")
-            self._pbar.set(0.70)
-            self._phase.configure(text="Phase 4/4 : Creation archive")
-        elif "validation" in ml and "invariants" in ml:
-            self._status.configure(text="Validation...")
-            self._pbar.set(0.85)
-            self._phase.configure(text="Validation Rebouclage")
-        elif "bilan final" in ml:
-            self._status.configure(text="Termine !")
-            self._pbar.set(1.0)
-            self._phase.configure(text="Conversion reussie")
+    def _set_progress(self, value):
+        """Advance the progress bar (never moves backwards)."""
+        if value > self._progress:
+            self._progress = value
+            self._pbar.set(value)
 
-        m = re.search(r'(\d{1,3})%', msg)
-        if m and "parse" in ml:
-            self._pbar.set(
-                min(0.15 + int(m.group(1)) / 100.0 * 0.25, 0.40)
-            )
+    def _update_progress(self, msg):
+        # Matches the English console output printed by takeoutreader.core
+        # (parser.py, renderer.py, extractor.py, validator.py, __main__.py).
+        ml = msg.lower().strip()
+
+        if "detection diagnostics" in ml:
+            self._status.configure(text="Detection des sources...")
+            self._phase.configure(text="Recherche des fichiers mail")
+            self._set_progress(0.03)
+        elif "[zip]" in ml and "temp cleaned" not in ml:
+            self._status.configure(text="Extraction de l'archive ZIP...")
+            self._set_progress(0.04)
+        elif "multi-source merge" in ml:
+            self._status.configure(text="Fusion des sources...")
+            self._set_progress(0.05)
+
+        # [1] Parsing (0.05 -> 0.45), split evenly across sources
+        src = re.search(r"--- source (\d+)/(\d+) ---", ml)
+        if src:
+            i, n = int(src.group(1)), max(int(src.group(2)), 1)
+            self._src_pos = (i, n)
+            self._status.configure(text=f"Lecture de la source {i}/{n}...")
+            self._phase.configure(text=f"Phase 1/4 : Lecture des mails (source {i}/{n})")
+            self._set_progress(0.05 + (i - 1) / n * 0.40)
+        elif re.search(r"(^|\s)parse( eml)? --|-- parse$", ml):
+            self._status.configure(text="Analyse des mails...")
+            if not self._phase.cget("text").startswith("Phase 1/4"):
+                self._phase.configure(text="Phase 1/4 : Lecture des mails")
+            self._set_progress(0.08)
+        elif ml.startswith("...") and "unique" in ml and "dupes" in ml:
+            count = ml[3:].split("|")[0].strip()
+            self._status.configure(text=f"Analyse des mails... {count}")
+            i, n = self._src_pos
+            self._set_progress(min(self._progress + 0.01, 0.04 + i / n * 0.40))
+        elif ml.startswith("results"):
+            i, n = self._src_pos
+            if i >= n:
+                self._status.configure(text="Analyse terminee")
+                self._phase.configure(text="Phase 2/4 : Deduplication et conversations")
+            else:
+                self._status.configure(text=f"Source {i}/{n} analysee")
+            self._set_progress(0.05 + i / n * 0.40)
+        elif ml.startswith("merge results"):
+            self._status.configure(text="Analyse terminee")
+            self._phase.configure(text="Phase 2/4 : Deduplication et conversations")
+            self._set_progress(0.45)
+
+        # [2] Output: attachments, data files, index.html
+        elif "[output]" in ml and "generating" in ml:
+            self._status.configure(text="Generation de l'archive...")
+            self._phase.configure(text="Phase 3/4 : Pieces jointes")
+            self._set_progress(0.50)
+        elif "[pj" in ml:
+            self._status.configure(text="Extraction des pieces jointes...")
+            self._phase.configure(text="Phase 3/4 : Pieces jointes")
+            self._set_progress(0.55)
+        elif ml.startswith("mails.js") or ml.startswith("bodies.js"):
+            self._status.configure(text="Ecriture de l'archive HTML...")
+            self._phase.configure(text="Phase 4/4 : Creation archive")
+            self._set_progress(0.75)
+        elif ml.startswith("index.html:") or ("[output]" in ml and "total" in ml):
+            self._set_progress(0.82)
+
+        # [3] Validation + summary
+        elif ml.startswith("validation ok"):
+            self._status.configure(text="Validation reussie")
+            self._set_progress(0.95)
+        elif ml.startswith("validation failed"):
+            self._core_failed = True
+            self._status.configure(text="Echec de la validation", text_color=TEXT_ERROR)
+        elif ml == "validation":
+            self._status.configure(text="Validation...")
+            self._phase.configure(text="Verification de l'archive generee")
+            self._set_progress(0.85)
+        elif "final summary" in ml:
+            self._status.configure(text="Termine !")
+            self._phase.configure(text="Conversion reussie")
+            self._set_progress(1.0)
+
+        # Aborts are printed, not raised: core.main() returns normally
+        elif ml.startswith("[!]") and "aborting" in ml:
+            self._core_failed = True
+        elif ml.startswith("[fatal error]") or ml.startswith("[error]"):
+            self._core_failed = True
 
     def _on_done(self, ok):
         self._running = False
         self._cta_btn.configure(
             state="normal", text="\u25b6   Lancer la conversion"
         )
+        ok = ok and not self._core_failed
         if ok:
             self._status.configure(
                 text="\u2714  Conversion reussie !",
