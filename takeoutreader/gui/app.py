@@ -256,7 +256,7 @@ class TakeoutReaderApp(ctk.CTk):
         ctk.CTkLabel(tcol, text="TakeoutReader",
                      font=FONT_TITLE, text_color=TEXT_HI
                      ).pack(anchor="w")
-        ctk.CTkLabel(tcol, text="Gmail Takeout \u2192 HTML offline archive",
+        ctk.CTkLabel(tcol, text="mbox / Takeout \u2192 HTML offline archive",
                      font=FONT_SUBTITLE, text_color=TEXT_MID
                      ).pack(anchor="w", pady=(1, 0))
 
@@ -722,7 +722,7 @@ class TakeoutReaderApp(ctk.CTk):
             )
             self._pbar.set(1.0)
             self._phase.configure(
-                text="Double-click INDEX_GMAIL.html to open"
+                text="Double-click INDEX.html to open"
                 " your archive"
             )
         else:

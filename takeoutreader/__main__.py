@@ -56,7 +56,7 @@ def main() -> None:
     )
     if os.path.isdir(first_path):
         source_dir = os.path.dirname(source_dir)
-    output_dir = os.path.join(source_dir, "Gmail_Archive")
+    output_dir = os.path.join(source_dir, "Mail_Archive")
 
     try:
         t_start = time.time()
@@ -75,15 +75,15 @@ def main() -> None:
         total_size, index_path = generate_output(mails, output_dir)
         print(f"  [OUTPUT] Total: {total_size:.1f} MB ({time.time()-t0:.1f}s)")
 
-        # Create INDEX_GMAIL.html redirect at the source root
+        # Create INDEX.html redirect at the source root
         folder_name = os.path.basename(output_dir)
         actual_index = os.path.join(output_dir, "index.html")
         if os.path.isfile(actual_index):
-            redirect_path = os.path.join(source_dir, "INDEX_GMAIL.html")
+            redirect_path = os.path.join(source_dir, "INDEX.html")
             redirect_html = (
                 '<!DOCTYPE html><html><head><meta charset="UTF-8">'
                 f'<meta http-equiv="refresh" content="0;url={folder_name}/index.html">'
-                '<title>Gmail Archive</title></head><body>'
+                '<title>Mail Archive</title></head><body>'
                 f'<p>Redirecting... <a href="{folder_name}/index.html">Click here</a></p>'
                 '</body></html>'
             )
@@ -123,7 +123,7 @@ def main() -> None:
         print(f"  Size        : {total_size:.1f} MB")
         print(f"  Duration    : {elapsed:.0f}s ({elapsed / 60:.1f} min)")
         print()
-        print(f"  -> Double-click INDEX_GMAIL.html to open")
+        print(f"  -> Double-click INDEX.html to open")
         print(f"  -> Zero server, works offline forever")
         print("=" * 60)
 

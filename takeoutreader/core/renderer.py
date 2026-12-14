@@ -158,7 +158,7 @@ def generate_output(mails: list[MailDict], output_dir: str) -> tuple[float, str]
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Gmail Archive - {nb:,} mails</title>
+<title>Mail Archive - {nb:,} mails</title>
 <style>
 *{{margin:0;padding:0;box-sizing:border-box}}
 :root{{--bg:#0D0D10;--bg1:#16161D;--bg2:#1E1E28;--bg3:#2A2A38;--brd:#3A3A4A;--t:#E8E8F0;--t2:#B8B8C8;--t3:#8888A0;--ac:#B388FF;--ac2:#9C64FF;--gn:#A5D6A7;--gnbg:#1B2E1E;--hover:#1E1B2E;--act:#251E3E;--actbrd:#B388FF;--dbg:#181820;--shadow:0 1px 4px rgba(80,40,120,.25);--glow:0 0 0 2px rgba(179,136,255,.2)}}
@@ -301,7 +301,7 @@ body.light .mr.sel{{background:#E8EAF630}}
 </head>
 <body>
 <div class="hdr">
-  <h1 id="logo">&#9993; Gmail Archive</h1>
+  <h1 id="logo">&#9993; Mail Archive</h1>
   <div class="stats">
     <span><b>{nb:,}</b> mails</span>
     <span><b>{total_pj:,}</b> attachments</span>
@@ -338,7 +338,7 @@ body.light .mr.sel{{background:#E8EAF630}}
 <div class="dash-ov" id="dashOv">
 <div class="dash" id="dash">
   <button class="dash-x" onclick="closeStats()" title="Close">&times;</button>
-  <div class="dash-t">&#128202; Your Gmail archive<small>{nb:,} mails &middot; {date_min} to {date_max}</small></div>
+  <div class="dash-t">&#128202; Your mail archive<small>{nb:,} mails &middot; {date_min} to {date_max}</small></div>
   <div class="dash-s"><div><b>{nb:,}</b> mails</div><div><b>{total_pj:,}</b> attachments</div><div><b>{len(all_labels)}</b> labels</div><div><b>{threads_multi:,}</b> conversations</div></div>
   <div class="dcs">{dash_cats}</div>
   <div class="dyr"><div class="dyr-t">Mails per year</div>{dash_years}</div>
@@ -417,7 +417,7 @@ function restoreHidden(){{hidden={{}};af();}}
 // Export selection as standalone HTML download
 function exportSel(){{
 var keys=Object.keys(sel);if(!keys.length)return;
-var h="<!DOCTYPE html><html lang=\\"en\\"><head><meta charset=\\"UTF-8\\"><title>Gmail Export - "+keys.length+" mails</title>"
+var h="<!DOCTYPE html><html lang=\\"en\\"><head><meta charset=\\"UTF-8\\"><title>Mail Export - "+keys.length+" mails</title>"
 +"<style>*{{margin:0;padding:0;box-sizing:border-box}}body{{background:#0A0A0A;color:#E0E0E0;font-family:'Segoe UI',system-ui,sans-serif;padding:20px;max-width:900px;margin:0 auto}}"
 +"h1{{font-size:20px;margin-bottom:20px;color:#fff}}"
 +".m{{border:1px solid #333;border-radius:8px;margin-bottom:12px;overflow:hidden}}"
@@ -428,7 +428,7 @@ var h="<!DOCTYPE html><html lang=\\"en\\"><head><meta charset=\\"UTF-8\\"><title
 +".mb{{display:none;padding:12px 16px;border-top:1px solid #333;color:#AAA;font-size:13px;white-space:pre-wrap;line-height:1.6}}"
 +".m.exp .mb{{display:block}}.m.exp .mh{{border-bottom:1px solid #222}}"
 +"</style></head><body>"
-+"<h1>Gmail Export &mdash; "+keys.length+" mails</h1>";
++"<h1>Mail Export &mdash; "+keys.length+" mails</h1>";
 keys.sort(function(a,b){{return D[b].ds<D[a].ds?-1:D[b].ds>D[a].ds?1:0;}});
 for(var i=0;i<keys.length;i++){{
 var di=parseInt(keys[i]);var m=D[di];
@@ -442,7 +442,7 @@ h+="</body></html>";
 var blob=new Blob([h],{{type:"text/html;charset=utf-8"}});
 var url=URL.createObjectURL(blob);
 var a=document.createElement("a");
-a.href=url;a.download="gmail_export_"+keys.length+"_mails.html";
+a.href=url;a.download="mail_export_"+keys.length+"_mails.html";
 document.body.appendChild(a);a.click();document.body.removeChild(a);
 URL.revokeObjectURL(url);
 }}
