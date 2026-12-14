@@ -220,6 +220,35 @@ def find_mbox_in_zip(zip_path: str) -> tuple[list[str], str | None]:
         return extracted, temp_dir
 
 
+def _looks_like_mbox(path: str) -> bool:
+    """True if the file starts with an mbox "From " separator line."""
+    try:
+        with open(path, "rb") as f:
+            head = f.read(5)
+        return head == b"From "
+    except OSError:
+        return False
+
+
+def _find_mbox_files_in_dir(folder: str) -> list[str]:
+    """Collect mbox files in a folder (recursive).
+
+    Picks up *.mbox files as well as extensionless mbox files
+    (e.g. Thunderbird/Evolution "Inbox", "Sent"). Skips folders that
+    contain .eml files, which are handled by the .eml parser instead.
+    """
+    found: list[str] = []
+    for dp, _dirs, fnames in os.walk(folder):
+        if any(fn.lower().endswith(".eml") for fn in fnames):
+            return []
+        for fn in fnames:
+            fp = os.path.join(dp, fn)
+            ext = os.path.splitext(fn)[1].lower()
+            if ext == ".mbox" or (ext == "" and _looks_like_mbox(fp)):
+                found.append(fp)
+    return sorted(found)
+
+
 def resolve_inputs(paths: list[str]) -> tuple[list[str], list[str]]:
     """Resolve a list of paths into ready-to-parse sources.
 
@@ -234,7 +263,12 @@ def resolve_inputs(paths: list[str]) -> tuple[list[str], list[str]]:
 
     for path in paths:
         if os.path.isdir(path):
-            source_paths.append(path)
+            mboxes = _find_mbox_files_in_dir(path)
+            if mboxes:
+                print(f"  [DIR] {len(mboxes)} mbox file(s) found in {path}")
+                source_paths.extend(mboxes)
+            else:
+                source_paths.append(path)  # treated as .eml folder
             continue
 
         ext = os.path.splitext(path)[1].lower()

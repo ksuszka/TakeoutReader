@@ -51,7 +51,7 @@ Windows 10/11. No Python required. No admin rights needed.
 ## How to use
 
 1. **Export your Gmail** at [takeout.google.com](https://takeout.google.com) (select only "Mail", format `.mbox`)
-2. **Run TakeoutReader** and select your `.mbox` file, `.zip` archive, or `.eml` folder
+2. **Run TakeoutReader** and select your `.mbox` file, `.zip` archive, `.eml` folder, or a folder of mbox files (e.g. Thunderbird's extensionless `Inbox`, `Sent`)
 3. **Browse** your archive — open `INDEX_GMAIL.html` in any browser
 
 That's it. No account, no server, no configuration.
