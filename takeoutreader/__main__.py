@@ -19,6 +19,7 @@ from takeoutreader.core.detection import find_mbox_auto, resolve_inputs, parse_a
 from takeoutreader.core.parser import parse_multi_sources
 from takeoutreader.core.renderer import generate_output
 from takeoutreader.core.validator import validate_output
+from takeoutreader.core.remoteimg import fetch_remote_images
 
 log = logging.getLogger(__name__)
 
@@ -26,8 +27,11 @@ log = logging.getLogger(__name__)
 def main() -> None:
     """Run the full conversion pipeline."""
     test_limit, auto_open = parse_args()
-    # --out=DIR writes Mail_Archive + INDEX.html into DIR (an --option, so
-    # source detection never takes it for an input path)
+    # Extra options (--name / --name=value, so source detection never takes
+    # them for input paths):
+    #   --fetch-images   download remote images once into the archive
+    #   --out=DIR        write Mail_Archive + INDEX.html into DIR
+    fetch_images = "--fetch-images" in sys.argv[1:]
     out_arg = next((a[6:] for a in sys.argv[1:] if a.startswith("--out=")), "")
     temp_dirs: list[str] = []
 
@@ -80,6 +84,11 @@ def main() -> None:
         t0 = time.time()
         total_size, index_path = generate_output(mails, output_dir)
         print(f"  [OUTPUT] Total: {total_size:.1f} MB ({time.time()-t0:.1f}s)")
+
+        if fetch_images:
+            print()
+            print("  [IMG] One-time download of remote images (--fetch-images)", flush=True)
+            fetch_remote_images(output_dir)
 
         # Create INDEX.html redirect at the source root
         folder_name = os.path.basename(output_dir)

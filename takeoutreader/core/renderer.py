@@ -694,7 +694,7 @@ if(!isThread){{
 }}
 }}
 // Formatted (HTML) body in a sandboxed iframe: no scripts, no network (CSP in the file)
-function hFrame(i){{return "<iframe class=\\"hf\\" loading=\\"lazy\\" sandbox=\\"allow-popups allow-popups-to-escape-sandbox\\" src=\\"html/"+String(i).padStart(5,"0")+".html\\"></iframe>";}}
+function hFrame(i){{return "<iframe class=\\"hf\\" loading=\\"lazy\\" sandbox=\\"allow-same-origin allow-popups allow-popups-to-escape-sandbox\\" src=\\"html/"+String(i).padStart(5,"0")+".html\\"></iframe>";}}
 function tgHtml(btn){{
 var box=btn.parentElement.nextElementSibling;
 var fr=box.querySelector("iframe"),pre=box.querySelector("pre");

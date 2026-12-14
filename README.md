@@ -26,6 +26,7 @@ TakeoutReader converts your `.mbox` (or `.zip` or `.eml` folder) into a **standa
 - **Smart categories** — auto-sorted into Personal, Shopping, Banking, Newsletter, Notifications, Social
 - **Formatted view** — HTML mails are shown as they were sent (sandboxed, no scripts, no network), with a plain-text toggle
 - **Attachments** extracted to disk and clickable from the interface
+- **Remote images (optional)** — `--fetch-images` downloads images hosted on senders' servers once, so newsletters look complete offline
 - **Command palette** (Ctrl+K) for power users
 - **Dark/Light theme** with violet accent
 - **Selection + Export** — select emails and export as standalone HTML
@@ -61,7 +62,7 @@ That's it. No account, no server, no configuration.
 
 ## Privacy
 
-TakeoutReader **never connects to the Internet**. Not during install, not during conversion, not ever.
+TakeoutReader **never connects to the Internet**, unless you enable the optional remote image download. The generated archive itself never does.
 
 - No telemetry
 - No analytics
@@ -87,6 +88,7 @@ takeoutreader/
         extractor.py     # Attachment extraction to disk
         renderer.py      # HTML/JS output generation
         htmlbody.py      # Formatted (HTML) bodies as standalone files
+        remoteimg.py     # One-time download of remote images
         validator.py     # Post-generation quality checks
     gui/
         app.py           # CustomTkinter GUI
@@ -121,8 +123,8 @@ python takeoutreader_gui.py
 # Or run CLI
 python -m takeoutreader my_export.mbox
 
-# Write the archive into another folder
-python -m takeoutreader my_export.mbox --out=D:/archive
+# CLI options: write the archive into another folder, download remote images
+python -m takeoutreader my_export.mbox --out=D:/archive --fetch-images
 
 # Build executable (Nuitka, recommended)
 python -m nuitka --standalone --enable-plugin=tk-inter --include-package=takeoutreader --include-package=customtkinter --windows-console-mode=disable takeoutreader_gui.py

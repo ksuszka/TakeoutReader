@@ -148,7 +148,7 @@ FONT_LOG        = ("Consolas", 10)
 
 # --- DIMENSIONS ---
 WIN_W = 640
-WIN_H = 540
+WIN_H = 570
 
 # --- LOGO: fichier PNG a cote du script/exe ---
 LOGO_FILE = "takeoutreader_logo.png"
@@ -361,11 +361,15 @@ class TakeoutReaderApp(ctk.CTk):
         )
         self._sel_label.pack(anchor="w", padx=2, pady=(6, 0))
 
-        # Help
-        ctk.CTkLabel(main,
-                     text="\u24d8  No export yet? google.com/takeout",
-                     font=FONT_FOOTER, text_color=TEXT_LO
-                     ).pack(anchor="w", padx=2, pady=(4, 8))
+        # Option: one-time download of remote images (uses the internet)
+        self._fetch_var = ctk.BooleanVar(value=False)
+        ctk.CTkCheckBox(
+            main, variable=self._fetch_var,
+            text="Download remote images once (uses the internet, can take hours)",
+            font=FONT_FOOTER, text_color=TEXT_LO,
+            checkbox_width=16, checkbox_height=16, border_width=2,
+            fg_color=VIOLET, hover_color=VIOLET_HOVER,
+        ).pack(anchor="w", padx=2, pady=(6, 8))
 
         # ---- CTA BUTTON (3D effect) ----
         self._cta_btn = ctk.CTkButton(
@@ -581,6 +585,8 @@ class TakeoutReaderApp(ctk.CTk):
             original_argv = sys.argv[:]
             original_input = builtins.input
             sys.argv = [core_path] + list(self._selected_files or [])
+            if self._fetch_var.get():
+                sys.argv.append("--fetch-images")
             builtins.input = lambda *a, **kw: ""
 
             core.main()
