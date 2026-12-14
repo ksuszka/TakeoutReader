@@ -20,6 +20,7 @@ from takeoutreader.core.parser import parse_multi_sources
 from takeoutreader.core.renderer import generate_output
 from takeoutreader.core.validator import validate_output
 from takeoutreader.core.remoteimg import fetch_remote_images
+from takeoutreader.core.imgshrink import shrink_images
 
 log = logging.getLogger(__name__)
 
@@ -30,8 +31,10 @@ def main() -> None:
     # Extra options (--name / --name=value, so source detection never takes
     # them for input paths):
     #   --fetch-images   download remote images once into the archive
+    #   --shrink-images  re-encode the downloaded images as small WebP files
     #   --out=DIR        write Mail_Archive + INDEX.html into DIR
     fetch_images = "--fetch-images" in sys.argv[1:]
+    shrink = "--shrink-images" in sys.argv[1:]
     out_arg = next((a[6:] for a in sys.argv[1:] if a.startswith("--out=")), "")
     temp_dirs: list[str] = []
 
@@ -89,6 +92,9 @@ def main() -> None:
             print()
             print("  [IMG] One-time download of remote images (--fetch-images)", flush=True)
             fetch_remote_images(output_dir)
+        if shrink:
+            print()
+            shrink_images(output_dir)
 
         # Create INDEX.html redirect at the source root
         folder_name = os.path.basename(output_dir)

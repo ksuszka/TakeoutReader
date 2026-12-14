@@ -89,6 +89,7 @@ takeoutreader/
         renderer.py      # HTML/JS output generation
         htmlbody.py      # Formatted (HTML) bodies as standalone files
         remoteimg.py     # One-time download of remote images
+        imgshrink.py     # Dedupe and re-encode downloaded images as WebP
         validator.py     # Post-generation quality checks
     gui/
         app.py           # CustomTkinter GUI
@@ -124,7 +125,8 @@ python takeoutreader_gui.py
 python -m takeoutreader my_export.mbox
 
 # CLI options: write the archive into another folder, download remote images
-python -m takeoutreader my_export.mbox --out=D:/archive --fetch-images
+# and re-encode them as small WebP files (lossy, same pixel size)
+python -m takeoutreader my_export.mbox --out=D:/archive --fetch-images --shrink-images
 
 # Build executable (Nuitka, recommended)
 python -m nuitka --standalone --enable-plugin=tk-inter --include-package=takeoutreader --include-package=customtkinter --windows-console-mode=disable takeoutreader_gui.py
